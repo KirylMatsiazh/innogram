@@ -57,15 +57,15 @@ class AuthenticationService{
     }
 
     async refresh(refreshToken: string): Promise<AuthResultDTO>{
-        const verifyRes = await tokenUtil.verifyRefreshToken(refreshToken);
-        if(!verifyRes){
+        const verifyRes = tokenUtil.verifyRefreshToken(refreshToken);
+
+        const sessionTerminationRes = await sessionStore.remove(verifyRes.tokenId);
+        if(!sessionTerminationRes){
             throw new AppError(401, 'Invalid refresh token.');
         }
 
-        const sessionTerminationRes = await sessionStore.remove(verifyRes.tokenId);
         const targetUser = await userStore.findById(verifyRes.userId);
-
-        if(!sessionTerminationRes || !targetUser){
+        if(!targetUser){
             throw new AppError(401, 'Invalid refresh token.');
         }
 
@@ -75,6 +75,22 @@ class AuthenticationService{
             username: targetUser.username
         })
 
+    }
+
+    async logout(refreshToken: string): Promise<void>{
+        let verifyRes: {
+            userId: string;
+            tokenId: string;
+        }
+
+        try{
+            verifyRes = tokenUtil.verifyRefreshToken(refreshToken);
+        }
+        catch{
+            return;
+        }
+
+        await sessionStore.remove(verifyRes.tokenId);
     }
 
     //-------------------------GOOGLE---------------------------------

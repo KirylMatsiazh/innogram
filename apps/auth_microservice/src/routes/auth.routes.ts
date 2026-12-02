@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { CookieOptions, Router } from "express";
 import { type Request, type Response } from 'express';
 import { validateBody } from "../middleware/validation.middleware.js";
 import { RegisterDTO } from "../dto/register.dto.js";
@@ -10,18 +10,43 @@ import { AppError } from "../error/app-error.js";
 
 export const authRouter = Router();
 
+const options: CookieOptions = {
+  httpOnly: true,
+  sameSite: 'lax',
+  secure: process.env.NODE_ENV === 'production',
+  path: '/auth',
+}
+
 function setResponseCookie(response: Response, refreshToken: string): void{
   response.cookie(
     'refresh_token',
     refreshToken,
     {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 7 * 24 * 60 * 60 * 1000 //must match JWT_REFRESH_EXPIRES_IN
+      ...options,
+      maxAge: 7 * 24 * 60 * 60 * 1000, //must match JWT_REFRESH_EXPIRES_IN
     }
   )
 }
+
+authRouter.post(
+  '/refresh',
+
+  async (req: Request, res: Response) => {
+    const refreshToken = req.cookies.refresh_token;
+    if(!refreshToken || typeof refreshToken !== 'string'){
+      throw new AppError(401, 'Missing refresh token');
+    }
+
+    const refreshResponse = await authenticationService.refresh(refreshToken);
+
+    setResponseCookie(res, refreshResponse.refreshToken);
+    res.status(200).json({
+      message: "Refreshed token successfully.",
+      user: refreshResponse.user,
+      accessToken: refreshResponse.accessToken
+    });
+  }
+)
 
 authRouter.post(
   '/register',
@@ -54,6 +79,20 @@ authRouter.post(
   }
 );
 
+authRouter.post(
+  '/logout',
+
+  async (req: Request, res: Response) => {
+    const refreshToken = req.cookies.refresh_token;
+    if(refreshToken && typeof refreshToken === 'string'){
+      await authenticationService.logout(refreshToken);
+    }
+
+    res.clearCookie('refresh_token', options);
+    res.status(200).json({ message: 'Logged out' });
+  }
+)
+
 authRouter.get(
   '/google',
   (req, res) => {
@@ -65,10 +104,8 @@ authRouter.get(
     });
 
     res.cookie('oauth_state', state, {
-      httpOnly: true,
-      sameSite: 'lax',
+      ...options,
       maxAge: 10 * 60 * 1000,  //10 minutes
-      secure: process.env.NODE_ENV === 'production'
     });
 
     res.redirect(url);
@@ -87,7 +124,7 @@ authRouter.get(
     if(!req.query.state || !req.cookies.oauth_state || req.query.state !== req.cookies.oauth_state){
       throw new AppError(400, 'Invalid or missing OAuth state');
     }
-    res.clearCookie('oauth_state')
+    res.clearCookie('oauth_state', options)
 
     if(!code || typeof code !== 'string'){
       throw new AppError(400, 'Missing authorisation code');

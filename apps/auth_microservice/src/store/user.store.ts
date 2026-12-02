@@ -58,7 +58,7 @@ class InMemoryUserStore {
     //FIND BY ID
     async findById(userId: string): Promise<InMemoryUserProfile | null>{
         for(const p of this.storage.values()){
-            if(p.userId == userId){
+            if(p.userId === userId){
                 return p;
             }
         }

@@ -17,8 +17,8 @@ export class Profile {
     @Column({ name: "display_name", type: "varchar", length: 100 })
     displayName: string;
 
-    @Column({ type: "date" })
-    birthday: string;
+    @Column({ type: "date", nullable: true })
+    birthday: string | null;
 
     @Column({ type: "text", nullable: true })
     bio: string | null;

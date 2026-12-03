@@ -14,8 +14,8 @@ export class Account {
     @Column({ type: "varchar", length: 255, unique: true })
     email: string;
 
-    @Column({ name: "password_hash", type: "varchar", length: 255 })
-    passwordHash: string;
+    @Column({ name: "password_hash", type: "varchar", length: 255, nullable: true })
+    passwordHash: string | null;
 
     @Column({ type: "varchar", length: 20, default: "local" })
     provider: string;

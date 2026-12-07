@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { type MigrationInterface, type QueryRunner } from "typeorm";
 
 export class NullableAuthFields1796217993646 implements MigrationInterface {
     name = 'NullableAuthFields1796217993646'

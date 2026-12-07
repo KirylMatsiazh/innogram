@@ -17,7 +17,8 @@ import { APP_GUARD } from '@nestjs/core';
     ConfigModule.forRoot({envFilePath: [
       '../../.env',
       '.env',
-    ],}),
+    ],
+    isGlobal: true,}),
     ThrottlerModule.forRoot([{
       ttl: 60000, // 60 seconds
       limit: 100,  // max 100 requests per IP per minute
@@ -36,7 +37,7 @@ import { APP_GUARD } from '@nestjs/core';
     { 
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
-    }
+    },
   ],
 })
 export class AppModule {}

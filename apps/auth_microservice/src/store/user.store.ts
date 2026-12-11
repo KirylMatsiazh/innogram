@@ -34,6 +34,7 @@ class InMemoryUserStore {
 
     private storage: Map<string, InMemoryUserProfile>;
 
+    //FIND BY EMAIL
     async findByEmail(email: string): Promise<InMemoryUserProfile | null>{
         const result = this.storage.get(email);
 

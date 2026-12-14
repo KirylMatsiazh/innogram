@@ -7,6 +7,7 @@ import { passwordUtil } from "../util/password.util.js";
 import { tokenUtil } from "../util/token.util.js";
 import { AuthResultDTO } from "../dto/auth-result.dto.js";
 import { sessionStore } from "../store/session.store.js";
+//TODO: must not use dto's inside service
 
 const dummyHash = await passwordUtil.hashPassword('random-string');
 
@@ -39,7 +40,12 @@ class AuthenticationService{
             email: dto.email,
             username: dto.username,
             passwordHash: passwordHash,
-            provider: 'local'
+            provider: 'local',
+            displayName: dto.displayName ?? dto.username,
+            birthday: dto.birthday,
+            bio: dto.bio,
+            avatarUrl: dto.avatarUrl,
+            isPublic: dto.isPublic
         });
     }
 
@@ -111,7 +117,8 @@ class AuthenticationService{
             email: lowerCaseEmail,
             username: username,
             provider: 'google',
-            providerId: signInData.sub
+            providerId: signInData.sub,
+            displayName: username
         }) 
 
         return buildAuthResult(newUser);

@@ -18,6 +18,14 @@ export const errorMiddleware: ErrorRequestHandler = (error, request, response, n
         return;
     }
 
+    if(error.type === 'entity.too.large'){
+        response.status(413).json({
+            message: "Request body is too large."
+        });
+
+        return;
+    }
+
     console.error(error);
     
     response.status(500).json({

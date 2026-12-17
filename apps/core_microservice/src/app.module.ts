@@ -11,6 +11,7 @@ import { ChatsModule } from './chats/chats.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './auth/jwt-auth.guard.js';
 
 @Module({
   imports: [
@@ -29,14 +30,18 @@ import { APP_GUARD } from '@nestjs/core';
     PostsModule,
     CommentsModule,
     ChatsModule,
-    NotificationsModule,
+    NotificationsModule
   ],
   controllers: [AppController],
   providers: [
     AppService,
     { 
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: ThrottlerGuard
+    },
+    {
+        provide: APP_GUARD,
+        useClass: JwtAuthGuard,
     },
   ],
 })

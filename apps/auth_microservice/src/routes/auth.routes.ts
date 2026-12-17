@@ -7,6 +7,8 @@ import { LoginDTO } from "../dto/login.dto.js";
 import { randomBytes } from "node:crypto";
 import { clientId, googleClient } from "../config/google.js";
 import { AppError } from "../error/app-error.js";
+import { authMiddleware } from "../middleware/auth.middleware.js";
+import { authLimiter } from "../middleware/rate-limit.middleware.js";
 
 export const authRouter = Router();
 
@@ -50,6 +52,7 @@ authRouter.post(
 
 authRouter.post(
   '/register',
+  authLimiter,
 
   validateBody(RegisterDTO),
 
@@ -64,6 +67,7 @@ authRouter.post(
 
 authRouter.post(
   '/login',
+  authLimiter,
 
   validateBody(LoginDTO),
 
@@ -90,6 +94,20 @@ authRouter.post(
 
     res.clearCookie('refresh_token', options);
     res.status(200).json({ message: 'Logged out' });
+  }
+)
+
+authRouter.get(
+  '/me',
+  authMiddleware,
+  async (req, res) => {
+    const userId = res.locals.user.userId;
+
+    const user = await authenticationService.getCurrentUser(userId);
+
+    res.json({
+      user: user
+    });
   }
 )
 

@@ -99,6 +99,21 @@ class AuthenticationService{
         await sessionStore.remove(verifyRes.tokenId);
     }
 
+    async getCurrentUser(userId: string):
+    Promise<{id: string, email: string, username: string}>
+    {
+        const record = await userStore.findById(userId);
+        if(!record){
+            throw new AppError(401, "Current user not found.")
+        }
+
+        return {
+            id: record.userId,
+            email: record.email,
+            username: record.username
+        }
+    }
+
     //-------------------------GOOGLE---------------------------------
 
     async signInWithGoogle(signInData: {sub: string, email: string}): Promise<AuthResultDTO>{

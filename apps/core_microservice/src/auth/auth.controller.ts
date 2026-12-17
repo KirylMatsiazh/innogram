@@ -5,7 +5,9 @@ import { AccountService } from "./accounts.service.js";
 import { SkipThrottle } from "@nestjs/throttler";
 import { ByEmailDTO } from "./by-email.dto.js";
 import { ByProviderDTO } from "./by-provider.dto.js";
+import { Public } from "./public.decorator.js";
 
+@Public()
 @Controller('internal/accounts')
 @UseGuards(ApiKeyGuard)
 @SkipThrottle()

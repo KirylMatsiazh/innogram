@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Patch } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, Req } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { User } from '../database/entities/user.entity.js';
 import { Profile } from '../database/entities/profile.entity.js';
@@ -9,8 +9,8 @@ import {
     ApiOperation,
     ApiResponse,
     ApiParam,
-    ApiBody,
 } from '@nestjs/swagger';
+import { CurrentUser } from './current-user.decorator.js';
 
 // ENTITIES OWNED: 
 // User(POST /users; GET /users/:id),
@@ -50,13 +50,14 @@ export class UsersController {
         return this.usersService.findProfile(id);
     }
 
+
     @Patch(':id/profile')
     @ApiOperation({ summary: 'Update user profile' })
     @ApiParam({ name: 'id', description: 'User UUID' })
     @ApiResponse({ status: 200, description: 'Profile updated' })
     @ApiResponse({ status: 404, description: 'User or profile not found' })
     @ApiResponse({ status: 400, description: 'Invalid request data' })
-    updateProfile(@Param('id') id: string, @Body() profileData: UpdateProfileDto): Promise<Profile> {
-        return this.usersService.updateProfile(id, profileData);
+    updateProfile(@Param('id') id: string, @CurrentUser() user: { userId: string }, @Body() profileData: UpdateProfileDto): Promise<Profile> {
+        return this.usersService.updateProfile(id, user, profileData);
     }
 }

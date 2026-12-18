@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../database/entities/user.entity.js';
@@ -56,7 +56,12 @@ export class UsersService {
         return profile;
     }
 
-    async updateProfile(id: string, profileData: UpdateProfileDto): Promise<Profile>{
+    async updateProfile(id: string, request: { userId: string }, profileData: UpdateProfileDto): Promise<Profile>{
+
+        if(request.userId !== id){
+            throw new ForbiddenException("Parameter id and actual id don't match.");
+        }
+
         const profile = await this.findProfile(id);
         Object.assign(profile, profileData);
 

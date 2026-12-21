@@ -1,5 +1,10 @@
-import { IsString, IsOptional, IsBoolean } from 'class-validator';
+import { IsString, IsNotEmpty, MaxLength } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+
+const normalizeContent = ({ value }: { value: unknown }) => 
+    typeof value === 'string' ? value.trim() : value;
+
 
 export class UpdatePostDto {
     @ApiPropertyOptional({
@@ -7,14 +12,9 @@ export class UpdatePostDto {
         example: 'Updated post content',
     })
     @IsString()
-    @IsOptional()
-    content?: string;
+        @Transform(normalizeContent)
+        @IsNotEmpty()
+        @MaxLength(2000)
+    content: string;
 
-    @ApiPropertyOptional({
-        description: 'Whether the post is archived',
-        example: true,
-    })
-    @IsBoolean()
-    @IsOptional()
-    isArchived?: boolean;
 }

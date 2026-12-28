@@ -44,3 +44,5 @@ temp/
 
 .turbo
 *.tsbuildinfo
+
+/apps/core_microservice/uploads/

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryColumn, Unique } from "typeorm";
 import { Asset } from "./asset.entity.js";
-import { Post } from "./post.entity.js";
+import type { Post } from "./post.entity.js";
 import { User } from "./user.entity.js";
 
 @Entity({ schema: "main", name: "posts_assets" })
@@ -10,7 +10,7 @@ export class PostAsset {
     @PrimaryColumn({ type: "varchar", length: 36 })
     id: string = randomUUID();                  // ID generated in application code
 
-    @ManyToOne(() => Post, { nullable: false, onDelete: "CASCADE" })
+    @ManyToOne("Post", "postAssets", { nullable: false, onDelete: "CASCADE" })
     @JoinColumn({ name: "post_id" })
     post: Post;
 

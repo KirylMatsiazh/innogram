@@ -7,6 +7,7 @@ import { ConfigModule, ConfigType } from '@nestjs/config';
 import assetsConfig from './assets.config.js';
 import { MulterModule } from '@nestjs/platform-express';
 import { User } from '../database/entities/user.entity.js';
+import { PostAsset } from '../database/entities/post-asset.entity.js';
 
 @Module({
   imports: [
@@ -22,8 +23,9 @@ import { User } from '../database/entities/user.entity.js';
       }),
     }),
 
-    TypeOrmModule.forFeature([Asset, User])
+    TypeOrmModule.forFeature([Asset, User, PostAsset])
   ],
+  exports: [AssetsService],
   controllers: [AssetsController],
   providers: [AssetsService]
 })

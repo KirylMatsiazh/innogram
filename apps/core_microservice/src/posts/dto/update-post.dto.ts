@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, MaxLength } from 'class-validator';
+import { IsString, IsNotEmpty, MaxLength, IsOptional, IsArray, ArrayMaxSize, ArrayUnique, IsUUID } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 
@@ -12,9 +12,16 @@ export class UpdatePostDto {
         example: 'Updated post content',
     })
     @IsString()
-        @Transform(normalizeContent)
-        @IsNotEmpty()
-        @MaxLength(2000)
+    @Transform(normalizeContent)
+    @IsNotEmpty()
+    @MaxLength(2000)
+    @IsOptional()
     content: string;
 
+    @IsOptional()
+    @IsArray()
+    @ArrayMaxSize(10)
+    @ArrayUnique()
+    @IsUUID('4', { each: true })
+    assetIds?: string[];
 }

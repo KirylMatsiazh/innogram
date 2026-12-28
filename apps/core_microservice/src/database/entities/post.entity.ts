@@ -1,7 +1,8 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryColumn, UpdateDateColumn } from "typeorm";
 import { Profile } from "./profile.entity.js";
 import { User } from "./user.entity.js";
 import { randomUUID } from "crypto";
+import { PostAsset } from "./post-asset.entity.js";
 
 @Entity({ schema: "main", name: "posts" })
 export class Post {
@@ -31,4 +32,7 @@ export class Post {
     @ManyToOne(() => User, { nullable: true })
     @JoinColumn({ name: "updated_by" })
     updatedBy: User | null;
+
+    @OneToMany("PostAsset", "post")
+    postAssets: PostAsset[];
 }

@@ -1,6 +1,5 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, ParseUUIDPipe, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, ParseUUIDPipe } from '@nestjs/common';
 import { PostsService } from './posts.service.js';
-import { Post as PostEntity } from '../database/entities/post.entity.js';
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { UpdatePostDto } from './dto/update-post.dto.js';
 import type { AuthUser } from '../auth/AuthUser.js';
@@ -11,6 +10,7 @@ import {
     ApiResponse,
     ApiParam,
 } from '@nestjs/swagger';
+import { PostResponse } from './post-response.js';
 
 @ApiTags('Posts')
 @Controller('posts')
@@ -24,14 +24,14 @@ export class PostsController {
     createPost(
         @Body() postData: CreatePostDto,
         @CurrentUser() user: AuthUser
-    ): Promise<PostEntity> {
+    ): Promise<PostResponse> {
         return this.postsService.createPost(postData, user.userId);
     }
 
     @Get()
     @ApiOperation({ summary: 'Get all posts' })
     @ApiResponse({ status: 200, description: 'Posts returned' })
-    findAllPosts(): Promise<PostEntity[]> {
+    findAllPosts(): Promise<PostResponse[]> {
         return this.postsService.findAllPosts();
     }
 
@@ -40,7 +40,7 @@ export class PostsController {
     @ApiParam({ name: 'id', description: 'Post UUID' })
     @ApiResponse({ status: 200, description: 'Post found' })
     @ApiResponse({ status: 404, description: 'Post not found' })
-    findPostById(@Param('id', ParseUUIDPipe) id: string): Promise<PostEntity> {
+    findPostById(@Param('id', ParseUUIDPipe) id: string): Promise<PostResponse> {
         return this.postsService.findPostById(id);
     }
 
@@ -53,7 +53,7 @@ export class PostsController {
         @Param('id', ParseUUIDPipe) id: string,
         @CurrentUser() user: AuthUser,
         @Body() postData: UpdatePostDto,
-    ): Promise<PostEntity> {
+    ): Promise<PostResponse> {
         return this.postsService.updatePost(id, user.userId, postData);
     }
 

@@ -8,10 +8,11 @@ import { User } from '../database/entities/user.entity.js';
 import { AssetsModule } from '../assets/assets.module.js';
 import { PostAsset } from '../database/entities/post-asset.entity.js';
 import { Asset } from '../database/entities/asset.entity.js';
+import { ProfileFollow } from '../database/entities/profile-follow.entity.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([PostEntity, ProfileEntity, User, PostAsset, Asset]),
+    TypeOrmModule.forFeature([PostEntity, ProfileEntity, User, PostAsset, Asset, ProfileFollow]),
     AssetsModule
   ],
   controllers: [PostsController],

@@ -38,8 +38,13 @@ export class PostsController {
     @Get('archived')
     @ApiOperation({ summary: 'Get all archived posts' })
     @ApiResponse({ status: 200, description: 'Archived posts are found' })
-    getArchivedPosts(@CurrentUser() user: AuthUser){
+    getArchivedPosts(@CurrentUser() user: AuthUser): Promise<PostResponse[]>{
         return this.postsService.findArchivedPosts(user.userId);
+    }
+
+    @Get('feed')
+    getFeed(@CurrentUser() user: AuthUser): Promise<PostResponse[]>{
+        return this.postsService.findFeed(user.userId);
     }
 
     @Get(':id')
@@ -79,14 +84,14 @@ export class PostsController {
     @Patch(':id/archive')
     @ApiOperation({ summary: 'Archive a post' })
     @ApiResponse({ status: 200, description: 'Post archived successfully' })
-    archivePost(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser){
+    archivePost(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser): Promise<PostResponse>{
         return this.postsService.setArchived(id, user.userId, true);
     }
     
     @Patch(':id/unarchive')
     @ApiOperation({ summary: 'Unarchive a post' })
     @ApiResponse({ status: 200, description: 'Post unarchived successfully' })
-    unarchivePost(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser){
+    unarchivePost(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser): Promise<PostResponse>{
         return this.postsService.setArchived(id, user.userId, false);
     }
 

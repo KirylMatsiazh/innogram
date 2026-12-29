@@ -9,6 +9,8 @@ import { AssetsService } from '../assets/assets.service.js';
 import { Asset } from '../database/entities/asset.entity.js';
 import { PostAsset } from '../database/entities/post-asset.entity.js';
 import { PostResponse } from './post-response.js';
+import { ProfileFollow } from '../database/entities/profile-follow.entity.js';
+import { isEmpty } from 'class-validator';
 
 @Injectable()
 export class PostsService {
@@ -134,8 +136,11 @@ export class PostsService {
         @InjectRepository(Profile)
         private readonly profileRepository: Repository<Profile>,
 
+        @InjectRepository(ProfileFollow)
+        private readonly profileFollowRepository: Repository<ProfileFollow>,
+
         private readonly dataSource: DataSource,
-         private readonly assetsService: AssetsService
+        private readonly assetsService: AssetsService
     ) {}
 
     async createPost(postData: CreatePostDto, userId: string): Promise<PostResponse> {
@@ -255,5 +260,30 @@ export class PostsService {
             where: { isArchived: true,  profile: { user: { id: userId } }}
         });
         return posts.map((post) => this.toResponse(post));
+    }
+
+    async findFeed(userId: string): Promise<PostResponse[]>{
+        const profile = await this.findProfile(userId);
+
+        const follows = await this.profileFollowRepository.find({
+            where: { followerProfile: { id: profile.id }, accepted: true },
+            relations: { followedProfile: true },
+        });
+
+
+        const followedProfileIds = follows.map(
+            f => f.followedProfile.id
+        );
+        if(followedProfileIds.length === 0){
+            return [];
+        }
+
+        const followersPosts = await this.postRepository.find({
+            where: { isArchived: false, profile: { id: In(followedProfileIds), deleted: false } },
+            relations: { postAssets: { asset: true } },
+            order: { updatedAt: 'DESC' },
+        })
+
+        return followersPosts.map((post) => this.toResponse(post));
     }
 }

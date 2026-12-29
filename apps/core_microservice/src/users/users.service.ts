@@ -5,6 +5,7 @@ import { User } from '../database/entities/user.entity.js';
 import { Profile } from '../database/entities/profile.entity.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { AuthUser } from '../auth/AuthUser.js';
 
 // ENTITIES OWNED: 
 // User(POST /users; GET /users/:id),
@@ -56,7 +57,7 @@ export class UsersService {
         return profile;
     }
 
-    async updateProfile(id: string, request: { userId: string }, profileData: UpdateProfileDto): Promise<Profile>{
+    async updateProfile(id: string, request: AuthUser, profileData: UpdateProfileDto): Promise<Profile>{
 
         if(request.userId !== id){
             throw new ForbiddenException("Parameter id and actual id don't match.");

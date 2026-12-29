@@ -35,13 +35,20 @@ export class PostsController {
         return this.postsService.findAllPosts();
     }
 
+    @Get('archived')
+    @ApiOperation({ summary: 'Get all archived posts' })
+    @ApiResponse({ status: 200, description: 'Archived posts are found' })
+    getArchivedPosts(@CurrentUser() user: AuthUser){
+        return this.postsService.findArchivedPosts(user.userId);
+    }
+
     @Get(':id')
     @ApiOperation({ summary: 'Get post by ID' })
     @ApiParam({ name: 'id', description: 'Post UUID' })
     @ApiResponse({ status: 200, description: 'Post found' })
     @ApiResponse({ status: 404, description: 'Post not found' })
-    findPostById(@Param('id', ParseUUIDPipe) id: string): Promise<PostResponse> {
-        return this.postsService.findPostById(id);
+    findPostById(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser): Promise<PostResponse> {
+        return this.postsService.findPostById(id, user.userId);
     }
 
     @Patch(':id')
@@ -68,4 +75,19 @@ export class PostsController {
     ): Promise<{ deleted: boolean }> {
         return this.postsService.deletePost(id, user.userId);
     }
+
+    @Patch(':id/archive')
+    @ApiOperation({ summary: 'Archive a post' })
+    @ApiResponse({ status: 200, description: 'Post archived successfully' })
+    archivePost(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser){
+        return this.postsService.setArchived(id, user.userId, true);
+    }
+    
+    @Patch(':id/unarchive')
+    @ApiOperation({ summary: 'Unarchive a post' })
+    @ApiResponse({ status: 200, description: 'Post unarchived successfully' })
+    unarchivePost(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser){
+        return this.postsService.setArchived(id, user.userId, false);
+    }
+
 }

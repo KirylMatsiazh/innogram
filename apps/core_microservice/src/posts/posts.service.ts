@@ -5,7 +5,6 @@ import { Post as PostEntity } from '../database/entities/post.entity.js';
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { UpdatePostDto } from './dto/update-post.dto.js';
 import { Profile } from '../database/entities/profile.entity.js';
-import { User } from '../database/entities/user.entity.js';
 import { AssetsService } from '../assets/assets.service.js';
 import { Asset } from '../database/entities/asset.entity.js';
 import { PostAsset } from '../database/entities/post-asset.entity.js';
@@ -97,8 +96,7 @@ export class PostsService {
 
         await manager.remove(currentAsset);
         await manager.remove(removedAssets.map(pa => pa.asset))
-    
-    // Insert the new PostAsset rows exactly as in A6.
+
         const newPostAsset = assetIds.map((assetId, index) =>
             manager.create(PostAsset, {
                 post: { id: postId },
@@ -113,12 +111,25 @@ export class PostsService {
         return removedAssets.map(pa => pa.asset.filePath);
     }
 
+    private async isOwner(postId: string, userId: string): Promise<boolean>{
+        return await this.postRepository.existsBy({ id: postId, profile: { user: { id: userId } } });
+    }
+
+    private async assertOwner(postId: string, userId: string): Promise<void>{
+        const isPost = await this.postRepository.existsBy({ id: postId });
+        if(!isPost){
+            throw new NotFoundException("Post not found.");
+        }
+
+        const isAllowed = await this.isOwner(postId, userId);
+        if(!isAllowed){
+            throw new ForbiddenException("Requested post is not accessable for the current user.");
+        }
+    }
+
     constructor(
         @InjectRepository(PostEntity)
         private readonly postRepository: Repository<PostEntity>,
-
-        @InjectRepository(User)
-        private readonly userRepository: Repository<User>,
 
         @InjectRepository(Profile)
         private readonly profileRepository: Repository<Profile>,
@@ -156,27 +167,30 @@ export class PostsService {
         return post.id;
     });
 
-    return this.findPostById(postId);
+    return this.findPostById(postId, userId);
 }
 
     async findAllPosts(): Promise<PostResponse[]> {
         const posts = await this.postRepository.find({
             relations: { postAssets: { asset: true } },
             order: { createdAt: 'DESC' },
+            where: { isArchived: false }
         });
         return posts.map((post) => this.toResponse(post));
     }
 
-    async findPostById(id: string): Promise<PostResponse> {
-        return this.toResponse(await this.findPostEntity(id));
+    async findPostById(id: string, userId: string): Promise<PostResponse> {
+        const postEntity = await this.findPostEntity(id);
+        if(postEntity.isArchived && !(await this.isOwner(id, userId))){
+            throw new NotFoundException("Post not found.");
+        }
+
+        return this.toResponse(postEntity);
     }
 
 
     async updatePost(id: string, userId: string, postData: UpdatePostDto): Promise<PostResponse> {
-        if (!(await this.postRepository.existsBy({ id, profile: { user: { id: userId } } }))) {
-            throw new ForbiddenException("This post does not belong to the current user.");
-        }
-
+        await this.assertOwner(id, userId);
         const { assetIds, ...fields } = postData;
 
         const removedFiles = await this.dataSource.transaction(async (manager) => {
@@ -191,13 +205,11 @@ export class PostsService {
         });
 
         await this.assetsService.removeFiles(removedFiles);   // only after the commit
-        return this.findPostById(id);
+        return this.findPostById(id, userId);
     }
 
     async deletePost(id: string, userId: string): Promise<{ deleted: boolean }> {
-        if(!(await this.postRepository.existsBy({ id, profile: { user: { id: userId } } }))){
-            throw new ForbiddenException("This post does not belong to the current user.");
-        }
+        await this.assertOwner(id, userId);
 
         const post = await this.findPostEntity(id);
         const assets = post.postAssets.map(pa => pa.asset);
@@ -213,15 +225,35 @@ export class PostsService {
     }
 
     async findProfile(userId: string): Promise<Profile> {
-            const profile = await this.profileRepository.findOne({
-                where: { 
-                    user: { id: userId }
-                },
-            });
-    
-            if(!profile){
-                throw new NotFoundException(`Profile not found`);
-            }
-            return profile;
+        const profile = await this.profileRepository.findOne({
+            where: { 
+                user: { id: userId }
+            },
+        });
+
+        if(!profile){
+            throw new NotFoundException(`Profile not found`);
         }
+        return profile;
+    }
+
+    async setArchived(id: string, userId: string, archived: boolean): Promise<PostResponse>{
+        await this.assertOwner(id, userId);
+        const post = await this.findPostEntity(id);
+
+        post.isArchived = archived;
+        await this.postRepository.save(post);
+
+        return this.toResponse(await this.findPostEntity(id));
+    }
+
+    async findArchivedPosts(userId: string): Promise<PostResponse[]>{
+
+        const posts = await this.postRepository.find({
+            relations: { postAssets: { asset: true } },
+            order: { createdAt: 'DESC' },
+            where: { isArchived: true,  profile: { user: { id: userId } }}
+        });
+        return posts.map((post) => this.toResponse(post));
+    }
 }

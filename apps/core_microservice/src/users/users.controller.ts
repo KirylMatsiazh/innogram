@@ -10,7 +10,8 @@ import {
     ApiResponse,
     ApiParam,
 } from '@nestjs/swagger';
-import { CurrentUser } from './current-user.decorator.js';
+import { CurrentUser } from '../auth/current-user.decorator.js';
+import type { AuthUser } from '../auth/AuthUser.js';
 
 // ENTITIES OWNED: 
 // User(POST /users; GET /users/:id),
@@ -57,7 +58,7 @@ export class UsersController {
     @ApiResponse({ status: 200, description: 'Profile updated' })
     @ApiResponse({ status: 404, description: 'User or profile not found' })
     @ApiResponse({ status: 400, description: 'Invalid request data' })
-    updateProfile(@Param('id') id: string, @CurrentUser() user: { userId: string }, @Body() profileData: UpdateProfileDto): Promise<Profile> {
+    updateProfile(@Param('id') id: string, @CurrentUser() user: AuthUser, @Body() profileData: UpdateProfileDto): Promise<Profile> {
         return this.usersService.updateProfile(id, user, profileData);
     }
 }

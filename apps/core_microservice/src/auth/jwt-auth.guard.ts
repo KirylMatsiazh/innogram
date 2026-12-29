@@ -9,6 +9,8 @@ import { Reflector } from '@nestjs/core';
 import jwt from "jsonwebtoken"
 import { IS_PUBLIC_KEY } from './public.decorator.js';
 import { ConfigService } from '@nestjs/config';
+import { AuthUser } from './AuthUser.js';
+import { Request } from 'express'
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -54,15 +56,6 @@ export class JwtAuthGuard implements CanActivate {
         }
     }
 
-    // If the route is public, allow it. Ask Reflector.getAllAndOverride about
-    // both the handler and the class.
-
-    // Read the Bearer header.
-    // Verify it with HS256, as verifyAccessToken does in auth.
-
-    // Put { userId } on request.user. The user id is the token's sub.
-
-    // Every failure throws UnauthorizedException.
 
     canActivate(context: ExecutionContext): boolean {
 
@@ -75,7 +68,7 @@ export class JwtAuthGuard implements CanActivate {
             return true;
         }
 
-        const request = context.switchToHttp().getRequest();
+        const request = context.switchToHttp().getRequest<Request & { user: AuthUser }>();
         const authorization = request.headers.authorization;
 
         if (!authorization || !authorization.startsWith('Bearer ')) {
